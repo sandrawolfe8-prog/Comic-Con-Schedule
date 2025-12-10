@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comic Con - Add Event</title>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+    <header>
+        <h1>💜 Comic Con Planner</h1>
+        <nav>
+            <a href="index.html">Add Event</a>
+            <a href="./html/schedule.html">View Schedule</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Submit a New Session</h2>
+            <p>Please fill out the details for your panel or workshop.</p>
+            
+            <form id="eventForm" novalidate>
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="eventName">Event Name *</label>
+                        <input type="text" id="eventName" placeholder="e.g. Intro to Cosplay Armor" required>
+                        <small class="error-msg">Event name is required.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hostName">Host Name *</label>
+                        <input type="text" id="hostName" required>
+                        <small class="error-msg">Host name is required.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hostEmail">Contact Email *</label>
+                        <input type="email" id="hostEmail" placeholder="name@example.com" required>
+                        <small class="error-msg">Please enter a valid email address.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">Duration (Minutes) *</label>
+                        <input type="number" id="duration" min="15" max="120" placeholder="15 - 120" required>
+                        <small class="error-msg">Duration must be between 15 and 120 minutes.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventType">Type</label>
+                        <select id="eventType">
+                            <option value="Panel">Panel</option>
+                            <option value="Workshop">Workshop</option>
+                            <option value="Meetup">Meetup</option>
+                            <option value="Screening">Screening</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit">Save to Schedule</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('eventForm');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            let isValid = true;
+
+            // 1. Validate Event Name
+            const nameInput = document.getElementById('eventName');
+            if (!nameInput.value.trim()) {
+                showError(nameInput, true);
+                isValid = false;
+            } else {
+                showError(nameInput, false);
+            }
+
+            // 2. Validate Email Regex
+            const emailInput = document.getElementById('hostEmail');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailInput.value)) {
+                showError(emailInput, true);
+                isValid = false;
+            } else {
+                showError(emailInput, false);
+            }
+
+            // 3. Validate Number Range
+            const durationInput = document.getElementById('duration');
+            const durationVal = parseInt(durationInput.value);
+            if (!durationVal || durationVal < 15 || durationVal > 120) {
+                showError(durationInput, true);
+                isValid = false;
+            } else {
+                showError(durationInput, false);
+            }
+
+            // 4. Validate Host
+            const hostInput = document.getElementById('hostName');
+            if (!hostInput.value.trim()) {
+                showError(hostInput, true);
+                isValid = false;
+            } else {
+                showError(hostInput, false);
+            }
+
+            // If Valid, Save to LocalStorage
+            if (isValid) {
+                const newEvent = {
+                    id: Date.now(), // Unique ID
+                    name: nameInput.value,
+                    host: hostInput.value,
+                    email: emailInput.value,
+                    duration: durationVal,
+                    type: document.getElementById('eventType').value
+                };
+
+                // Get existing events or empty array
+                const events = JSON.parse(localStorage.getItem('comicEvents')) || [];
+                events.push(newEvent);
+                localStorage.setItem('comicEvents', JSON.stringify(events));
+
+                alert('Event saved successfully! 💜');
+                form.reset();
+            }
+        });
+
+        function showError(input, show) {
+            const msg = input.nextElementSibling;
+            msg.style.display = show ? 'block' : 'none';
+            input.style.borderColor = show ? 'var(--error)' : '#e1bee7';
+        }
+    </script>
+</body>
+</html>

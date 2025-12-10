@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comic Con - Schedule</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Table-specific responsive tweak */
+        @media (max-width: 600px) {
+            table, thead, tbody, th, td, tr { display: block; }
+            thead tr { position: absolute; top: -9999px; left: -9999px; }
+            tr { border: 1px solid #ccc; margin-bottom: 10px; border-radius: 8px; }
+            td { border: none; border-bottom: 1px solid #eee; position: relative; padding-left: 50%; }
+            td:before { position: absolute; top: 12px; left: 12px; width: 45%; padding-right: 10px; white-space: nowrap; font-weight: bold; content: attr(data-label); color: var(--primary); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💜 Comic Con Schedule</h1>
+        <nav>
+            <a href="..//index.html">Add Event</a>
+            <a href="schedule.html">View Schedule</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="controls">
+                <select id="filterType" onchange="renderTable()">
+                    <option value="All">All Types</option>
+                    <option value="Panel">Panel</option>
+                    <option value="Workshop">Workshop</option>
+                    <option value="Meetup">Meetup</option>
+                    <option value="Screening">Screening</option>
+                </select>
+                <p style="font-size: 0.9rem; margin-top:10px; color:#666;">
+                    *Events longer than 60 mins are highlighted.
+                </p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Event Name</th>
+                        <th>Host</th>
+                        <th>Type</th>
+                        <th>Duration</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    </tbody>
+            </table>
+            
+            <p id="noDataMsg" style="text-align:center; display:none; margin-top:20px;">
+                No events found. Go add some!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Load data immediately
+        let events = JSON.parse(localStorage.getItem('comicEvents')) || [];
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const filterVal = document.getElementById('filterType').value;
+            
+            tbody.innerHTML = '';
+            let hasData = false;
+
+            events.forEach((event, index) => {
+                // Interaction 1: Filter Logic
+                if (filterVal !== 'All' && event.type !== filterVal) {
+                    return; // Skip this iteration
+                }
+
+                hasData = true;
+                const row = document.createElement('tr');
+
+                // Interaction 2: Highlight (Visual interaction)
+                // Highlight rows where duration is greater than 60 mins
+                if (event.duration > 60) {
+                    row.classList.add('highlight');
+                }
+
+                row.innerHTML = `
+                    <td data-label="Event Name">${event.name}</td>
+                    <td data-label="Host">${event.host}</td>
+                    <td data-label="Type">${event.type}</td>
+                    <td data-label="Duration">${event.duration} mins</td>
+                    <td data-label="Action">
+                        <button onclick="deleteEvent(${index})" style="padding:5px 15px; font-size:0.8rem; background:#e57373;">
+                            Delete
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            document.getElementById('noDataMsg').style.display = hasData ? 'none' : 'block';
+        }
+
+        // Interaction 3: Delete Logic
+        window.deleteEvent = function(index) {
+            if(confirm('Are you sure you want to remove this event?')) {
+                events.splice(index, 1); // Remove from array
+                localStorage.setItem('comicEvents', JSON.stringify(events)); // Update Storage
+                renderTable(); // Re-render
+            }
+        };
+
+        // Initial Render
+        renderTable();
+    </script>
+</body>
+</html>
