@@ -1,0 +1,1 @@
+I made this project the way I did, so that people would be able to add their panels to the event, or any other activities that they would be in charge of at the Comic Con Event, and then those things would then be added to the schedule.
